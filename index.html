@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PNAF - Verificação em Processamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .pulse-ring {
+      animation: pulse-ring 1.5s ease-out infinite;
+    }
+    .spin-slow {
+      animation: spin-slow 3s linear infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float { animation: float 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-gray-50 to-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-red-700 to-red-800 text-white py-4 shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+          <span class="text-2xl">🇦🇴</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">PNAF</h1>
+          <p class="text-xs text-red-200">Programa Nacional de Apoio Financeiro</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+        <span class="text-xs">Verificação Activa</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de progresso -->
+  <div class="bg-yellow-500 text-black text-center py-2 text-sm font-semibold">
+    ⏳ A sua verificação está em processamento | Aguarde o prazo indicado
+  </div>
+
+  <main class="max-w-2xl mx-auto px-4 py-8">
+
+    <!-- Card de status -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-6">
+      
+      <!-- Ícone de processamento -->
+      <div class="bg-gradient-to-r from-green-500 to-green-600 p-8 text-center relative">
+        <div class="relative inline-block">
+          <div class="w-24 h-24 bg-white/20 rounded-full absolute inset-0 pulse-ring"></div>
+          <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center relative z-10 mx-auto">
+            <div class="w-20 h-20 border-4 border-green-500 border-t-transparent rounded-full spin-slow"></div>
+            <span class="absolute text-3xl">✓</span>
+          </div>
+        </div>
+        <h2 class="text-2xl font-bold text-white mt-6">Pagamento Confirmado!</h2>
+        <p class="text-green-100 mt-2">A sua verificação está em processamento</p>
+      </div>
+
+      <!-- Informações -->
+      <div class="p-6">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">ℹ️</span>
+            <div>
+              <p class="font-bold text-blue-800">Informação Importante</p>
+              <p class="text-sm text-blue-700 mt-1">O seu pedido foi recebido com sucesso. A verificação anti-fraude do Banco Nacional de Angola demora até <strong>72 horas</strong> para ser concluída.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dados do beneficiário -->
+        <div class="border border-gray-200 rounded-xl p-4 mb-6">
+          <p class="text-sm text-gray-500 mb-3">DADOS DO BENEFICIÁRIO</p>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Nome:</span>
+              <span class="font-semibold" id="nomeBeneficiario">---</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Telefone:</span>
+              <span class="font-semibold" id="telefoneBeneficiario">---</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Código de verificação:</span>
+              <span class="font-semibold text-green-600" id="codigoVerificacao">#PNAF-000000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Status:</span>
+              <span class="font-semibold text-yellow-600 flex items-center gap-1">
+                <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                Em Processamento
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Valor a receber -->
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 text-center">
+          <p class="text-sm text-gray-600">Valor a ser creditado:</p>
+          <p class="text-4xl font-bold text-green-600 mt-1">72.000 Kz</p>
+          <p class="text-xs text-gray-500 mt-2">+ 3.000 Kz de reembolso da taxa de verificação</p>
+        </div>
+
+        <!-- Contador regressivo -->
+        <div class="bg-gray-900 text-white rounded-xl p-6 text-center mb-6">
+          <p class="text-sm text-gray-400 mb-2">Tempo restante para conclusão:</p>
+          <div class="flex justify-center gap-4">
+            <div class="bg-gray-800 rounded-lg p-3 min-w-[70px]">
+              <p id="hours" class="text-3xl font-bold text-yellow-400">71</p>
+              <p class="text-xs text-gray-400">Horas</p>
+            </div>
+            <div class="bg-gray-800 rounded-lg p-3 min-w-[70px]">
+              <p id="minutes" class="text-3xl font-bold text-yellow-400">59</p>
+              <p class="text-xs text-gray-400">Minutos</p>
+            </div>
+            <div class="bg-gray-800 rounded-lg p-3 min-w-[70px]">
+              <p id="seconds" class="text-3xl font-bold text-yellow-400">59</p>
+              <p class="text-xs text-gray-400">Segundos</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-500 mt-4">O valor será transferido automaticamente após a verificação</p>
+        </div>
+
+        <!-- Etapas de verificação -->
+        <div class="border border-gray-200 rounded-xl p-4">
+          <p class="font-semibold text-gray-800 mb-4">📋 Etapas de Verificação:</p>
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white">✓</div>
+              <div class="flex-1">
+                <p class="font-semibold text-green-700">Pagamento recebido</p>
+                <p class="text-xs text-gray-500">Concluído</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white">✓</div>
+              <div class="flex-1">
+                <p class="font-semibold text-green-700">Dados validados</p>
+                <p class="text-xs text-gray-500">Concluído</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center text-white animate-pulse">⏳</div>
+              <div class="flex-1">
+                <p class="font-semibold text-yellow-700">Verificação anti-fraude</p>
+                <p class="text-xs text-gray-500">Em processamento (24-72h)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-white">4</div>
+              <div class="flex-1">
+                <p class="font-semibold text-gray-500">Transferência do valor</p>
+                <p class="text-xs text-gray-400">Aguardando</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aviso importante -->
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">⚠️</span>
+        <div>
+          <p class="font-bold text-red-800">Atenção!</p>
+          <ul class="text-sm text-red-700 mt-1 space-y-1">
+            <li>• Não é necessário fazer mais nenhum pagamento</li>
+            <li>• Guarde o seu código de verificação</li>
+            <li>• Receberá uma SMS quando o valor for creditado</li>
+            <li>• Em caso de dúvidas, aguarde o prazo de 72 horas</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card de contacto -->
+    <div class="bg-white rounded-xl p-4 shadow border border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+          <span class="text-2xl">📱</span>
+        </div>
+        <div class="flex-1">
+          <p class="font-semibold text-gray-800">Linha de Apoio PNAF</p>
+          <p class="text-sm text-green-600 font-semibold">+1 (586) 863-1749</p>
+          <p class="text-xs text-gray-400">WhatsApp disponível 24h</p>
+        </div>
+        <a href="https://wa.me/15868631749" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-green-600 transition-all flex items-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Botão de guardar -->
+    <button onclick="window.print()" class="w-full mt-6 py-3 bg-gray-800 text-white font-semibold rounded-xl hover:bg-gray-700 transition-all">
+      📄 Guardar Comprovativo
+    </button>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-6 mt-8">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <span class="text-2xl">🇦🇴</span>
+        <span class="font-bold">República de Angola</span>
+      </div>
+      <p class="text-sm text-gray-400">Programa Nacional de Apoio Financeiro - PNAF</p>
+      <p class="text-xs text-gray-500 mt-2">© 2025 Governo de Angola - Todos os direitos reservados</p>
+    </div>
+  </footer>
+
+  <script>
+    // Gerar código de verificação
+    const codigo = 'PNAF-' + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('codigoVerificacao').textContent = '#' + codigo;
+
+    // Receber dados via URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('nome')) {
+      document.getElementById('nomeBeneficiario').textContent = params.get('nome');
+    }
+    if (params.get('telefone')) {
+      document.getElementById('telefoneBeneficiario').textContent = params.get('telefone');
+    }
+
+    // Contador regressivo de 72 horas
+    let totalSeconds = 72 * 60 * 60; // 72 horas em segundos
+
+    function updateTimer() {
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+      document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+      document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+
+      if (totalSeconds > 0) {
+        totalSeconds--;
+      }
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // Guardar tempo no localStorage para persistir
+    if (localStorage.getItem('pnaf_timer')) {
+      const saved = parseInt(localStorage.getItem('pnaf_timer'));
+      const elapsed = Math.floor((Date.now() - saved) / 1000);
+      totalSeconds = Math.max(0, (72 * 60 * 60) - elapsed);
+    } else {
+      localStorage.setItem('pnaf_timer', Date.now().toString());
+    }
+  </script>
+</body>
+</html>
